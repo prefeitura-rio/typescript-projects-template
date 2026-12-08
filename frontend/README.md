@@ -128,6 +128,8 @@ push / PR to main
 └── Test      (Vitest)              gated — only runs when all above pass
 ```
 
+The Quality Gate workflow grants `GITHUB_TOKEN` only `contents: read` for checkout.
+
 ## Customising This Template
 
 1. The bootstrap script initializes `name` in `package.json` and `devenv.nix`.

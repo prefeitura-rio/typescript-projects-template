@@ -105,6 +105,8 @@ typecheck┘
 `format`, `lint`, `strlint`, and `typecheck` run in parallel. `test` runs only
 after all four pass. `typecheck` runs `tsc --noEmit`.
 
+The Quality Gate workflow grants `GITHUB_TOKEN` only `contents: read` for checkout.
+
 ## Why dual CJS + ESM?
 
 Different consumers use different module systems:

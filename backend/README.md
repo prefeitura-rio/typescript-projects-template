@@ -129,6 +129,8 @@ Two workflows ship with this template:
 | `quality-gate.yaml` | Formatting, linting, structural lint, type check, tests — via `prefeitura-rio/actions/quality-gate`                                            |
 | `sast.yaml`         | Security scanning (opengrep, grype/SBOM, checkov, SonarQube) via the org reusable workflow `prefeitura-rio/actions/.github/workflows/sast.yml` |
 
+The Quality Gate workflow grants `GITHUB_TOKEN` only `contents: read` for checkout.
+
 ### SAST required secrets
 
 `sast.yaml` needs the following secrets and variables at the repository or
