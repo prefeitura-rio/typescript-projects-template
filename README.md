@@ -45,6 +45,9 @@ The four checks run in parallel. `test` runs only after all four pass. This
 keeps feedback fast: a formatting error does not block linting, and tests only
 run on code that has already passed static analysis.
 
+The root Quality Gate workflow and all three template copies grant `GITHUB_TOKEN`
+only `contents: read` for checkout; the checks do not need write access.
+
 The `backend/` template additionally ships `.github/workflows/sast.yaml` — security
 scanning (opengrep, grype/SBOM, checkov, SonarQube) via the org reusable
 workflow `prefeitura-rio/actions/.github/workflows/sast.yml`. See
