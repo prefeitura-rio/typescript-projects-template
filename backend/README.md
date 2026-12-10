@@ -98,6 +98,7 @@ pnpm test:coverage              # Vitest with coverage report (no devenv task)
   value): treated as unset, so the server listens on `8080`. An empty `PORT` never
   makes the operating system pick a random port.
 - **A decimal integer from `1` to `65535`**: the server listens on that port.
+  Surrounding whitespace is ignored (`PORT=" 3000 "` listens on `3000`).
 - **Anything else** (`abc`, `0`, `70000`, `80.5`, `1e3`, `-1`): the server does not
   start. It writes `Invalid PORT "<value>": expected an integer between 1 and 65535`
   to stderr and exits with code `1`.
