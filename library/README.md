@@ -26,6 +26,7 @@ tests/
   setup.ts       # Global Vitest setup (runs before each test file)
   example.test.ts
   build.test.ts  # Builds with tsup and checks the files package.json points to
+  pack.test.ts   # Packs a copy without dist/ and checks the tarball has those files
 dist/            # Build output (git-ignored; published to npm)
   index.js       # ESM output
   index.cjs      # CJS output
@@ -81,8 +82,7 @@ pnpm build
 Before publishing, ensure:
 
 1. `name`, `version`, and `description` are set in `package.json`.
-2. The `dist/` directory is populated: `pnpm build`.
-3. All CI checks pass.
+2. All CI checks pass.
 
 Then:
 
@@ -90,6 +90,19 @@ Then:
 pnpm publish --access public   # for a public scoped package
 pnpm publish                   # for an unscoped or private registry package
 ```
+
+You do not build by hand: the `prepack` script runs `pnpm run build` before
+`pnpm pack` and `pnpm publish` create the tarball, so the package always ships
+a `dist/` built from the current `src/` (tsup cleans the old one first). To list
+what would be published, without publishing:
+
+```bash
+pnpm publish --dry-run
+```
+
+`tests/pack.test.ts` runs the same packing step on a copy of the project that
+has no `dist/` and fails if the tarball misses a file that `main`, `module`,
+`types` or `exports` point to.
 
 ## CI pipeline
 
