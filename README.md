@@ -46,9 +46,9 @@ keeps feedback fast: a formatting error does not block linting, and tests only
 run on code that has already passed static analysis.
 
 The `backend/` template additionally ships `.github/workflows/sast.yaml` — security
-scanning (opengrep, grype/SBOM, checkov, SonarQube) via the org reusable
-workflow `prefeitura-rio/actions/.github/workflows/sast.yml`. See
-[backend/README.md](./backend/README.md) for the required secrets and variables.
+scanning (opengrep, grype/SBOM, checkov) via the org reusable workflow
+`prefeitura-rio/actions/.github/workflows/sast.yml`. See
+[backend/README.md](./backend/README.md) for the required secrets.
 
 ## How to use a template
 
