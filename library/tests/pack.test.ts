@@ -49,7 +49,7 @@ describe('pack (the tarball that `pnpm pack` and `pnpm publish` ship)', () => {
 
     // A copy of the template as a fresh checkout has it: no `dist/`. The
     // installed dependencies are linked, not copied.
-    const skipped = new Set(['node_modules', 'dist', 'coverage', '.devenv'])
+    const skipped = new Set(['.git', 'node_modules', 'dist', 'coverage', '.devenv'])
     cpSync(root, source, {
       recursive: true,
       filter: (file) => !skipped.has(path.basename(file)),
@@ -84,7 +84,7 @@ describe('pack (the tarball that `pnpm pack` and `pnpm publish` ship)', () => {
     }
   })
 
-  it('ships a dist/ built from the current src/, not the one left behind', () => {
+  it('rebuilds dist/ instead of shipping the one left behind', () => {
     const files = tarList(['-tzf', tarball]).split('\n')
     expect(files).not.toContain('package/dist/stale.js')
 

@@ -97,7 +97,8 @@ a `dist/` built from the current `src/` (tsup cleans the old one first). To list
 what would be published, without publishing:
 
 ```bash
-pnpm publish --dry-run
+pnpm publish --dry-run                    # on a clean `main`, like a real publish
+pnpm publish --dry-run --no-git-checks    # on any other branch, or with local changes
 ```
 
 `tests/pack.test.ts` runs the same packing step on a copy of the project that
