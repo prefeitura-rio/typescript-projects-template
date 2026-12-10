@@ -1,4 +1,4 @@
-import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
+import { execFileSync, spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -97,4 +97,24 @@ describe('build (tsup.config.ts)', () => {
     const body = (await response.json()) as HealthResponse
     expect(body.status).toBe('ok')
   }, 15_000)
+
+  it.each(['abc', '70000'])(
+    'exits with a message that names PORT when PORT=%j is invalid',
+    (port) => {
+      const result = spawnSync(process.execPath, [startTarget()], {
+        cwd: root,
+        env: { ...process.env, PORT: port, NODE_PATH: path.join(root, 'node_modules') },
+        encoding: 'utf8',
+        timeout: 10_000,
+      })
+
+      expect(result.error).toBeUndefined()
+      expect(result.status).toBe(1)
+      expect(result.stderr).toContain(`Invalid PORT "${port}"`)
+      expect(result.stderr).toContain('between 1 and 65535')
+      // A readable message, not the stack trace of the net module.
+      expect(result.stderr).not.toContain('ERR_SOCKET_BAD_PORT')
+    },
+    15_000,
+  )
 })

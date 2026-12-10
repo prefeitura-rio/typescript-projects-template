@@ -37,6 +37,7 @@ src/
   service/          # Business logic that orchestrates domain + repository
 tests/
   setup.ts          # Global Vitest setup (runs before each test file)
+  config.test.ts    # Unit tests for loadConfig (PORT unset, empty, valid, invalid)
   health.test.ts    # Integration tests for the /health endpoint
   build.test.ts     # Builds with tsup and runs the file the start script points to
 dist/               # Build output (git-ignored)
@@ -91,6 +92,16 @@ pnpm test:coverage              # Vitest with coverage report (no devenv task)
 | -------- | ------- | -------------------------- |
 | `PORT`   | `8080`  | Port the server listens on |
 
+`PORT` is read once at startup (`loadConfig` in `src/config/index.ts`):
+
+- **Unset, empty or blank** (`PORT=` in a `.env` file or a manifest with an empty
+  value): treated as unset, so the server listens on `8080`. An empty `PORT` never
+  makes the operating system pick a random port.
+- **A decimal integer from `1` to `65535`**: the server listens on that port.
+- **Anything else** (`abc`, `0`, `70000`, `80.5`, `1e3`, `-1`): the server does not
+  start. It writes `Invalid PORT "<value>": expected an integer between 1 and 65535`
+  to stderr and exits with code `1`.
+
 ## Testing approach
 
 Tests use Hono's `app.request()` — no real TCP socket is opened. This means
@@ -103,7 +114,13 @@ configures and returns a Hono instance without starting a listener. Tests call
 
 The exception is `tests/build.test.ts`: it builds with tsup into a temporary
 directory and starts the file the `start` script runs on a free port, so a
-build that no longer matches `pnpm start` fails the tests.
+build that no longer matches `pnpm start` fails the tests. It also starts that
+file with an invalid `PORT` and checks that it exits with code `1` and a message
+that names `PORT`.
+
+Environment parsing is tested without touching the process: `loadConfig` takes
+the environment as an argument (`loadConfig({ PORT: '3000' })`) and defaults to
+`process.env`.
 
 ## Git Hooks
 
