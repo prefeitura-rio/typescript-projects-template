@@ -35,7 +35,9 @@ A minimal, production-ready template for Next.js frontend projects.
 │   ├── hooks/                 # Custom React hooks
 │   └── services/              # Business logic and data fetching (no JSX)
 ├── tests/
-│   └── setup.ts               # Vitest global setup (jest-dom matchers)
+│   ├── setup.ts               # Vitest global setup (jest-dom matchers)
+│   └── security-headers.test.ts  # Guards the headers set in next.config.ts
+├── next.config.ts             # Next.js config, including the security headers
 ├── public/                    # Static assets served by Next.js
 └── .github/
     └── workflows/
@@ -82,6 +84,31 @@ Node.js 24, pnpm, and all node_modules are ready immediately.
 ```bash
 pnpm dev   # start Next.js dev server
 ```
+
+## Security Headers
+
+`next.config.ts` turns off `X-Powered-By` (`poweredByHeader: false`) and
+sends these headers on every response, including 404 pages and static assets
+(`headers()` with source `/:path*`). They give the frontend the same baseline
+the backend template gets from `secureHeaders()`:
+
+| Header                      | Value                                 | Protects against                                     |
+| --------------------------- | ------------------------------------- | ---------------------------------------------------- |
+| `X-Content-Type-Options`    | `nosniff`                             | MIME sniffing                                        |
+| `X-Frame-Options`           | `SAMEORIGIN`                          | Clickjacking (browsers without CSP support)          |
+| `Content-Security-Policy`   | `frame-ancestors 'self'`              | Clickjacking: only same-origin pages may frame       |
+| `Referrer-Policy`           | `no-referrer`                         | Leaking URLs to other sites                          |
+| `Strict-Transport-Security` | `max-age=15552000; includeSubDomains` | Downgrade to HTTP (browsers honour it on HTTPS only) |
+
+The `Content-Security-Policy` only restricts framing. A full policy
+(`script-src`, `style-src`, …) depends on what your app loads; build it on top
+of this one, with a per-request nonce set from `middleware.ts` if you need
+inline scripts (see the Next.js Content Security Policy guide). To allow
+another origin to frame the app, or to send a less strict `Referrer-Policy`
+(for example `strict-origin-when-cross-origin` if you rely on referrer-based
+analytics), change the value in `next.config.ts`; `tests/security-headers.test.ts`
+fails until you update it too, so a weaker setting is always a deliberate
+change.
 
 ## Git Hooks
 
